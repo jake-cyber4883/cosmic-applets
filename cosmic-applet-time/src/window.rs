@@ -383,6 +383,9 @@ impl cosmic::Application for Window {
                         // update during the loop below
                         // This allows us to avoid duplicating code from the loop
                         show_seconds.mark_changed();
+                        // Paint the current time immediately; otherwise the first interval tick
+                        // fires up to `period` seconds later and the clock stays stale after login.
+                        let _ = output.send(Message::Tick).await;
                         let mut period = 1;
                         let mut timer = time::interval(time::Duration::from_secs(period));
                         timer.set_missed_tick_behavior(time::MissedTickBehavior::Skip);
